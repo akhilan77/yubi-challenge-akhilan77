@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bond Pricing Engine</title>
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Bond Pricing Engine</h1>
+  <span id="health" class="pill">checking…</span>
+</header>
+<nav>
+  <button class="tab active" data-tab="price">Price &amp; Risk</button>
+  <button class="tab" data-tab="portfolio">Portfolio</button>
+  <button class="tab" data-tab="curve">Curve &amp; Z-spread</button>
+  <button class="tab" data-tab="demand">Demand Elasticity</button>
+</nav>
+<main>
+<!-- ============================ PRICE ============================ -->
+<section id="tab-price" class="panel active">
+  <form id="bond-form" class="grid">
+    <fieldset>
+      <legend>Term sheet</legend>
+      <label>Bond ID <input name="bond_id" value="IN-GSEC-0718-2033" required></label>
+      <label>Issue / dated date <input type="date" name="issue_date" value="2023-08-14" required></label>
+      <label>Maturity <input type="date" name="maturity_date" value="2033-08-14" required></label>
+      <label>Coupon (%) <input type="number" step="any" name="coupon_pct" value="7.18" min="0" max="100" required></label>
+      <label>Frequency <select name="frequency"><option value="2">Semi-annual</option><option value="1">Annual</option><option value="4">Quarterly</option><option value="12">Monthly</option><option value="0">Zero coupon</option></select></label>
+      <label>Day count <select name="day_count" data-enum="day_counts"></select></label>
+      <label>Business day <select name="business_day_convention" data-enum="business_day_conventions"></select></label>
+      <label>Calendar <select name="calendar" data-enum="calendars"></select></label>
+      <label>Stub <select name="stub"><option>SHORT_FRONT</option><option>SHORT_BACK</option></select></label>
+      <label>Coupon basis <select name="coupon_basis"><option>FIXED</option><option>ACCRUAL</option></select></label>
+      <label>Zero compounding <select name="compounding_frequency"><option value="">n/a</option><option value="1">1</option><option value="2">2</option></select></label>
+      <label class="check"><input type="checkbox" name="end_of_month"> End-of-month rule</label>
+    </fieldset>
+    <fieldset>
+      <legend>Quote</legend>
+      <label>Settlement <input type="date" name="settlement_date" value="2026-12-07" required></label>
+      <label>Yield convention <select name="yield_convention" data-enum="yield_conventions"></select></label>
+      <label>Quote type <select name="quote_type"><option value="yield">Yield (%)</option><option value="clean_price">Clean price</option><option value="dirty_price">Dirty price</option></select></label>
+      <label>Quote value <input type="number" step="any" name="quote_value" value="6.52" required></label>
+      <label class="check"><input type="checkbox" name="high_precision"> 50-digit reference result</label>
+      <button type="submit" class="primary">Price bond</button>
+      <p class="hint">Yield quotes are entered in percent; prices per 100 face.</p>
+    </fieldset>
+  </form>
+  <div id="price-error" class="error" hidden></div>
+  <div id="price-result" hidden>
+    <div class="cards" id="metric-cards"></div>
+    <div id="hp-box" class="mono" hidden></div>
+    <h3>Price–yield profile <small>(exact vs duration and duration+convexity approximations)</small></h3>
+    <svg id="profile-chart" class="chart" viewBox="0 0 720 300"></svg>
+    <h3>Remaining cash flows</h3>
+    <div class="table-wrap"><table id="cf-table"></table></div>
+  </div>
+</section>
+
+<!-- ============================ PORTFOLIO ============================ -->
+<section id="tab-portfolio" class="panel">
+  <div class="row">
+    <label>Settlement <input type="date" id="pf-settle" value="2026-12-07"></label>
+    <button id="pf-sample">Load sample portfolio</button>
+    <label class="file">Upload CSV <input type="file" id="pf-file" accept=".csv,text/csv"></label>
+    <button id="pf-run" class="primary">Price portfolio</button>
+  </div>
+  <textarea id="pf-csv" rows="8" spellcheck="false" placeholder="bond_id,issue_date,maturity_date,coupon_rate,frequency,day_count,...,quote_type,quote_value,notional"></textarea>
+  <div id="pf-error" class="error" hidden></div>
+  <div id="pf-totals" class="cards"></div>
+  <div class="table-wrap"><table id="pf-table"></table></div>
+  <div id="pf-errors"></div>
+</section>
+
+<!-- ============================ CURVE ============================ -->
+<section id="tab-curve" class="panel">
+  <div class="grid two">
+    <div>
+      <h3>Market curve <select id="curve-select"></select> <span id="curve-version" class="pill"></span></h3>
+      <svg id="curve-chart" class="chart" viewBox="0 0 520 260"></svg>
+      <details>
+        <summary>Edit curve (optimistic concurrency)</summary>
+        <label>Tenors (years, comma separated) <input id="curve-tenors"></label>
+        <label>Zero rates (%, annual compounding) <input id="curve-rates"></label>
+        <button id="curve-save">Save new version</button>
+        <div id="curve-msg" class="hint"></div>
+      </details>
+    </div>
+    <div>
+      <h3>Price term sheet (Price tab) off this curve</h3>
+      <label>Market clean price (solve z-spread) <input type="number" step="any" id="zs-price" value="103.5"></label>
+      <button id="zs-run" class="primary">Solve z-spread</button>
+      <div id="zs-error" class="error" hidden></div>
+      <div id="zs-result" class="cards"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ DEMAND ============================ -->
+<section id="tab-demand" class="panel">
+  <p class="hint">Constant-elasticity demand: ln Q = α + ε ln P. Paste <code>price,quantity</code> rows (e.g. primary-issue bids).</p>
+  <div class="row"><button id="dm-sample">Load sample bids</button><button id="dm-run" class="primary">Estimate elasticity</button></div>
+  <textarea id="dm-data" rows="8" spellcheck="false"></textarea>
+  <div id="dm-error" class="error" hidden></div>
+  <div id="dm-result" class="cards"></div>
+  <svg id="dm-chart" class="chart" viewBox="0 0 720 300"></svg>
+</section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

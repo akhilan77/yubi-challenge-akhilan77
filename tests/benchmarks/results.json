@@ -1,0 +1,154 @@
+{
+  "environment": {
+    "timestamp_utc": "2026-12-04T14:27:21+00:00",
+    "engine_version": "1.0.0",
+    "python": "3.13.1",
+    "implementation": "CPython",
+    "numpy": "2.5.5",
+    "os": "Windows 11",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "logical_cpus": 16
+  },
+  "mode": "full",
+  "scalar_latency": {
+    "description": "single bond, random term sheets; cold = schedule+plan build + price",
+    "cold_price_from_yield": {
+      "n": 5000,
+      "mean_us": 238.5507,
+      "p50_us": 132.0,
+      "p95_us": 921.8750000000002,
+      "p99_us": 1500.4940000000022,
+      "max_us": 6935.0
+    },
+    "warm_price_from_yield": {
+      "n": 5000,
+      "mean_us": 14.3919,
+      "p50_us": 8.9,
+      "p95_us": 56.1,
+      "p99_us": 78.7,
+      "max_us": 415.6
+    },
+    "warm_yield_from_price": {
+      "n": 5000,
+      "mean_us": 97.46336,
+      "p50_us": 56.9,
+      "p95_us": 396.45000000000016,
+      "p99_us": 575.9490000000011,
+      "max_us": 2613.6
+    },
+    "solver_iterations": {
+      "p50": 5.0,
+      "p99": 6.0,
+      "max": 39
+    }
+  },
+  "batch_scaling": [
+    {
+      "positions": 100,
+      "priced": 100,
+      "rejected": 0,
+      "avg_cashflows": 96.99,
+      "cold_seconds": 0.0355864000011934,
+      "warm_seconds_best_of_3": 0.0071738999995432096,
+      "warm_throughput_per_s": 13939.419284680214,
+      "cold_throughput_per_s": 2810.062270885689,
+      "scalar_loop_warm_seconds": 0.007534000000305241,
+      "vectorised_speedup_vs_scalar": 1.0501958489503562
+    },
+    {
+      "positions": 1000,
+      "priced": 1000,
+      "rejected": 0,
+      "avg_cashflows": 74.572,
+      "cold_seconds": 0.2795012999995379,
+      "warm_seconds_best_of_3": 0.037195900000369875,
+      "warm_throughput_per_s": 26884.68352668052,
+      "cold_throughput_per_s": 3577.800890377445,
+      "scalar_loop_warm_seconds": 0.05217129999982717,
+      "vectorised_speedup_vs_scalar": 1.402608889670861
+    },
+    {
+      "positions": 10000,
+      "priced": 10000,
+      "rejected": 0,
+      "avg_cashflows": 68.7338,
+      "cold_seconds": 4.144495000000461,
+      "warm_seconds_best_of_3": 0.526703900000939,
+      "warm_throughput_per_s": 18985.999534049723,
+      "cold_throughput_per_s": 2412.8391999505097,
+      "scalar_loop_warm_seconds": 0.9740406999990228,
+      "vectorised_speedup_vs_scalar": 1.8493136276326911
+    },
+    {
+      "positions": 100000,
+      "priced": 100000,
+      "rejected": 0,
+      "avg_cashflows": 66.77644,
+      "cold_seconds": 42.2019978999997,
+      "warm_seconds_best_of_3": 4.661057999999684,
+      "warm_throughput_per_s": 21454.356500178023,
+      "cold_throughput_per_s": 2369.5560631265926
+    }
+  ],
+  "memory": {
+    "positions": 100000,
+    "peak_traced_mb": 983.2718000411987,
+    "bytes_per_position": 10310.35211,
+    "note": "tracemalloc peak during one cold batch (includes plan cache population)"
+  },
+  "accuracy": {
+    "bonds": 2000,
+    "max_rel_error_float64_vs_decimal50": 1.8590010054282105e-15,
+    "max_abs_yield_roundtrip_error": 8.743006318923108e-16
+  },
+  "ci_calibration": {
+    "trials": 2000,
+    "nominal": 0.95,
+    "empirical_coverage": 0.949,
+    "binomial_se": 0.004873397172404482,
+    "mean_ci_width": 6.6326248539155515
+  },
+  "api_latency": [
+    {
+      "endpoint": "GET /health (baseline)",
+      "concurrency": 1,
+      "requests": 1000,
+      "throughput_rps": NaN,
+      "server_p50_us": NaN,
+      "n": 1000,
+      "mean_us": 1301.1987,
+      "p50_us": 1090.6,
+      "p95_us": 2226.0899999999997,
+      "p99_us": 2684.147999999999,
+      "max_us": 5677.7
+    },
+    {
+      "endpoint": "POST /api/v1/bonds/analytics",
+      "concurrency": 1,
+      "requests": 4000,
+      "throughput_rps": 413.23331337790495,
+      "server_p50_us": 896.0,
+      "n": 4000,
+      "mean_us": 2365.0573999999997,
+      "p50_us": 2283.1,
+      "p95_us": 2994.5649999999996,
+      "p99_us": 3468.011999999988,
+      "max_us": 185693.5
+    },
+    {
+      "endpoint": "POST /api/v1/bonds/analytics",
+      "concurrency": 8,
+      "requests": 4000,
+      "throughput_rps": 432.6199135335088,
+      "server_p50_us": 12373.0,
+      "n": 4000,
+      "mean_us": 17305.7791,
+      "p50_us": 18058.2,
+      "p95_us": 21684.745,
+      "p99_us": 36155.28199999995,
+      "max_us": 62534.2
+    }
+  ],
+  "total_seconds": 380.4137673999994
+}
