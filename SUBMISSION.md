@@ -1,6 +1,6 @@
 **Submission Header:** Problem 1 – High-Precision Bond Pricing Engine
-**Candidate Name:** [Full Name]
-**Institution & Roll Identifier:** [College Name | Roll Number]
+**Candidate Name:** T K Akhilan
+**Institution & Roll Identifier:** VIT Chennai | 23BCE1557
 **GitHub Repository Link:** https://github.com/akhilan77/yubi-challenge-akhilan77
 **Target Commit Hash:** [SHA]
 
